@@ -143,6 +143,10 @@ impl ObjectsClient {
 
     /// Fetches an object from your environment using the objectPath path parameter.
     ///
+    /// The node serves objects it already stores regardless of their size. Otherwise, it pulls a full copy from another node and stores it locally before sending any object data.
+    ///
+    /// Before pulling, the node checks the object size for that path, which it also reports in the `Content-Length` header of a `HEAD` response. If that size exceeds the node's object size limit (the same limit as for uploads), the node returns HTTP 507 (`INSUFFICIENT_STORAGE`) without pulling the object. If the node doesn't know the size for that path (for example, after a recent upload to another node), it tries to pull the object without checking its size.
+    ///
     /// # Arguments
     ///
     /// * `object_path` - The path of the object to fetch.
@@ -185,7 +189,9 @@ impl ObjectsClient {
             .await
     }
 
-    /// Uploads an object. The object must be 1 GiB or smaller.
+    /// Uploads an object. A node's default object size limit is 1 GiB (1,073,741,824 bytes). A node can have a higher configured limit, up to 100 GiB (107,374,182,400 bytes). The limit can't be set below 1 GiB.
+    ///
+    /// If the value of the required `Content-Length` header exceeds the node's limit, the node returns HTTP 413 (`CONTENT_TOO_LARGE`). The error message gives the limit in bytes.
     ///
     /// # Arguments
     ///

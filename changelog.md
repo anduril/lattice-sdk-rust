@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.7.0] - 2026-12-06
+### Added
+- **`TaskCreation.suppress_delivery`** — a new optional flag, with a matching `TaskCreationBuilder::suppress_delivery` setter, that stores a task with STATUS_SENT without delivering it, which is useful for reporting a task the assignee already holds (requires an assignee and cannot be combined with isExecutedElsewhere).
+
+### Changed
+- **`ObjectsClient`** — object fetch and upload docs now describe configurable node object size limits (1 GiB default, up to 100 GiB), with HTTP 413 returned for oversized uploads and HTTP 507 returned when a fetch would pull an object above the limit.
+
 ## [2.6.0] - 2026-11-09
 ### Added
 - **`CameraConfiguration`** and **`CameraConfigurationBuilder`** — a new type that reports a camera sensor's zoom state through an optional `zoom_percentage`, where 0 is fully zoomed out and 100 is fully zoomed in.
