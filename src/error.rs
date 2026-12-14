@@ -56,13 +56,13 @@ pub enum ApiError {
         message: String,
         error_code: Option<String>,
     },
-    #[error("ContentTooLargeError: {message}")]
-    ContentTooLargeError {
+    #[error("InsufficientStorageError: {message}")]
+    InsufficientStorageError {
         message: String,
         code: Option<String>,
     },
-    #[error("InsufficientStorageError: {message}")]
-    InsufficientStorageError {
+    #[error("ContentTooLargeError: {message}")]
+    ContentTooLargeError {
         message: String,
         code: Option<String>,
     },
@@ -312,27 +312,6 @@ impl ApiError {
                     error_code: None,
                 };
             }
-            413 => {
-                // Parse error body for ContentTooLargeError;
-                if let Some(body_str) = body {
-                    if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
-                        return Self::ContentTooLargeError {
-                            message: parsed
-                                .get("message")
-                                .and_then(|v| v.as_str())
-                                .unwrap_or("Unknown error")
-                                .to_string(),
-                            code: parsed
-                                .get("code")
-                                .and_then(|v| v.as_str().map(|s| s.to_string())),
-                        };
-                    }
-                }
-                return Self::ContentTooLargeError {
-                    message: body.unwrap_or("Unknown error").to_string(),
-                    code: None,
-                };
-            }
             507 => {
                 // Parse error body for InsufficientStorageError;
                 if let Some(body_str) = body {
@@ -350,6 +329,27 @@ impl ApiError {
                     }
                 }
                 return Self::InsufficientStorageError {
+                    message: body.unwrap_or("Unknown error").to_string(),
+                    code: None,
+                };
+            }
+            413 => {
+                // Parse error body for ContentTooLargeError;
+                if let Some(body_str) = body {
+                    if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(body_str) {
+                        return Self::ContentTooLargeError {
+                            message: parsed
+                                .get("message")
+                                .and_then(|v| v.as_str())
+                                .unwrap_or("Unknown error")
+                                .to_string(),
+                            code: parsed
+                                .get("code")
+                                .and_then(|v| v.as_str().map(|s| s.to_string())),
+                        };
+                    }
+                }
+                return Self::ContentTooLargeError {
                     message: body.unwrap_or("Unknown error").to_string(),
                     code: None,
                 };
