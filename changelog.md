@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.7.0] - 2026-12-14
+### Added
+- **`Mode5.mode5nationality`** — new optional field (with a matching `Mode5Builder::mode5nationality` setter) that reports the nationality or alliance in a Mode 5 IFF interrogation response, which combined with the Mode 5 platform ID uniquely identifies an asset.
+- **`Mode5Mode5Nationality`** — new non-exhaustive enum representing the Mode 5 nationality value that preserves unrecognized values for forward compatibility.
+- **`TaskCreation.suppress_delivery`** — new optional flag (with a matching `TaskCreationBuilder::suppress_delivery` setter) that records a task with `STATUS_SENT` without delivering it, requiring an assignee and incompatible with `isExecutedElsewhere`.
+
+### Changed
+- **`ObjectsClient`** — upload and fetch docs now describe configurable per-node size limits (1 GiB default, up to 100 GiB), returning HTTP 413 for oversized uploads and HTTP 507 when a fetch would exceed the limit.
+
 ## [2.6.0] - 2026-11-09
 ### Added
 - **`CameraConfiguration`** and **`CameraConfigurationBuilder`** — a new type that reports a camera sensor's zoom state through an optional `zoom_percentage`, where 0 is fully zoomed out and 100 is fully zoomed in.
